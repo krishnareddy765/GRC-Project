@@ -1,27 +1,55 @@
-from pydantic import BaseModel
-from typing import Optional
 from datetime import datetime
+from typing import Optional
+from uuid import UUID
+from pydantic import BaseModel, EmailStr, ConfigDict
+from models import TaskStatus, TaskPriority
 
-# ---------------- TASK SCHEMAS ----------------
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    role_id: UUID
+
+
+class UserOut(BaseModel):
+    id: str
+    email: EmailStr
+    role_id: str
+    created_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+
 
 class TaskCreate(BaseModel):
     title: str
     description: Optional[str] = None
-    status: str
-    priority: str
+    priority: TaskPriority
+
 
 class TaskUpdate(BaseModel):
     title: Optional[str]
     description: Optional[str]
-    status: Optional[str]
-    priority: Optional[str]
+    status: Optional[TaskStatus]
+    priority: Optional[TaskPriority]
 
-class TaskResponse(BaseModel):
+
+class TaskOut(BaseModel):
     id: str
     title: str
     description: Optional[str]
-    status: str
-    priority: str
+    status: TaskStatus
+    priority: TaskPriority
     owner_id: str
     created_at: datetime
-    updated_at: datetime
+
+    model_config = ConfigDict(from_attributes=True)

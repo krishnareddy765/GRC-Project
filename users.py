@@ -1,24 +1,12 @@
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-
-import models
-from database import SessionLocal
-from dependencies import require_admin
+from models import User
+from schemas import UserOut
+from dependencies import get_db
 
 router = APIRouter(prefix="/users", tags=["Users"])
 
 
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
-
-
-@router.get("/")
-def list_users(
-    db: Session = Depends(get_db),
-    admin: models.User = Depends(require_admin)
-):
-    return db.query(models.User).all()
+@router.get("/", response_model=list[UserOut])
+def list_users(db: Session = Depends(get_db)):
+    return db.query(User).all()
